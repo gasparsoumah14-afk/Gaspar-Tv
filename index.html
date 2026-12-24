@@ -29,12 +29,15 @@ button{font-weight:bold}
 .detail h2{color:#e50914}
 select{width:100%;margin:10px 0;font-size:15px}
 .episodes{display:grid;gap:8px}
-.episode{background:#292929;padding:13px;border-radius:7px;display:flex;justify-content:space-between;align-items:center}
+.episode{background:#292929;padding:13px;border-radius:7px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .episode button{padding:8px}
 #player{width:100%;margin-top:15px;background:#000;border-radius:8px}
 .note{font-size:12px;color:#bbb;line-height:1.5}
 footer{text-align:center;padding:25px;color:#888;font-size:12px}
-@media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}.poster{height:210px}}
+@media(min-width:700px){
+.grid{grid-template-columns:repeat(4,1fr)}
+.poster{height:210px}
+}
 </style>
 </head>
 <body>
@@ -65,12 +68,17 @@ footer{text-align:center;padding:25px;color:#888;font-size:12px}
 <button onclick="closeSeries()">← Retour au catalogue</button>
 <h2 id="seriesTitle"></h2>
 <p id="seriesDescription"></p>
+
 <label for="season">Choisir une saison</label>
 <select id="season" onchange="showEpisodes()"></select>
+
 <h3>Épisodes</h3>
 <div class="episodes" id="episodes"></div>
+
 <video id="player" controls playsinline></video>
-<p class="note" id="playerMessage">Choisis un épisode pour voir son état de disponibilité.</p>
+<p class="note" id="playerMessage">
+Choisis un épisode pour voir sa disponibilité.
+</p>
 </div>
 
 </div>
@@ -78,6 +86,7 @@ footer{text-align:center;padding:25px;color:#888;font-size:12px}
 <footer>© GASPAR TV - Tous droits réservés</footer>
 
 <script>
+
 const series = [
 {title:"All The Queen's Men",seasons:5,description:"Club, Madam et trahisons."},
 {title:"Beauty in Black",seasons:3,description:"Tyler Perry, club et famille riche."},
@@ -91,14 +100,19 @@ const series = [
 {title:"Ruthless",seasons:5,description:"Une histoire de secte et de danger."}
 ];
 
+// Nombre exact d'épisodes par saison de POWER
+const powerEpisodeCounts = [8,10,10,10,10,15];
+
 let currentSeries = null;
 
 function renderCatalogue(list){
 const catalogue=document.getElementById("catalogue");
 catalogue.innerHTML="";
-list.forEach((s)=>{
+
+list.forEach(s=>{
 const card=document.createElement("div");
 card.className="card";
+
 card.innerHTML=`
 <div class="poster">${s.title}</div>
 <div class="info">
@@ -107,6 +121,7 @@ card.innerHTML=`
 <p>${s.seasons} saisons</p>
 <button>Voir la série</button>
 </div>`;
+
 card.querySelector("button").onclick=()=>openSeries(s);
 catalogue.appendChild(card);
 });
@@ -114,52 +129,100 @@ catalogue.appendChild(card);
 
 function filterSeries(){
 const q=document.getElementById("search").value.toLowerCase();
-renderCatalogue(series.filter(s=>s.title.toLowerCase().includes(q)));
+renderCatalogue(
+series.filter(s=>s.title.toLowerCase().includes(q))
+);
 }
 
 function openSeries(s){
 currentSeries=s;
+
 document.getElementById("detail").style.display="block";
 document.getElementById("seriesTitle").textContent=s.title;
 document.getElementById("seriesDescription").textContent=s.description;
+
 const select=document.getElementById("season");
 select.innerHTML="";
+
 for(let i=1;i<=s.seasons;i++){
 const option=document.createElement("option");
 option.value=i;
 option.textContent="Saison "+i;
 select.appendChild(option);
 }
-document.getElementById("player").removeAttribute("src");
-document.getElementById("playerMessage").textContent="Les vidéos autorisées doivent être ajoutées pour regarder les épisodes.";
+
+const player=document.getElementById("player");
+player.pause();
+player.removeAttribute("src");
+player.load();
+
+document.getElementById("playerMessage").textContent=
+"Les vidéos autorisées doivent être ajoutées pour regarder les épisodes.";
+
 showEpisodes();
-document.getElementById("detail").scrollIntoView({behavior:"smooth"});
+
+document.getElementById("detail").scrollIntoView({
+behavior:"smooth"
+});
 }
 
 function showEpisodes(){
-const season=document.getElementById("season").value;
+const season=Number(document.getElementById("season").value);
 const episodes=document.getElementById("episodes");
+
 episodes.innerHTML="";
-for(let i=1;i<=10;i++){
+
+let totalEpisodes=10;
+
+if(currentSeries.title==="Power"){
+totalEpisodes=powerEpisodeCounts[season-1];
+}
+
+for(let i=1;i<=totalEpisodes;i++){
+
 const item=document.createElement("div");
 item.className="episode";
-item.innerHTML=`<span>Épisode ${i}</span><button>Regarder</button>`;
-item.querySelector("button").onclick=()=>{
+
+const title=document.createElement("span");
+title.textContent="Épisode "+i;
+
+const button=document.createElement("button");
+button.textContent="▶ Regarder";
+
+button.onclick=()=>{
+const player=document.getElementById("player");
+
+player.pause();
+player.removeAttribute("src");
+player.load();
+
 document.getElementById("playerMessage").textContent=
-"Épisode "+i+" - Saison "+season+" : vidéo non ajoutée. Ajoute une source vidéo autorisée pour le lire.";
-document.getElementById("player").removeAttribute("src");
+currentSeries.title+
+" - Saison "+season+
+" - Épisode "+i+
+" : vidéo non disponible. Une source vidéo autorisée est nécessaire.";
+
 };
+
+item.appendChild(title);
+item.appendChild(button);
 episodes.appendChild(item);
 }
 }
 
 function closeSeries(){
 document.getElementById("detail").style.display="none";
-document.getElementById("player").pause();
+
+const player=document.getElementById("player");
+player.pause();
+player.removeAttribute("src");
+player.load();
+
 document.getElementById("series").scrollIntoView();
 }
 
 renderCatalogue(series);
+
 </script>
 </body>
 </html>
