@@ -11,7 +11,7 @@ body{margin:0;background:#101010;color:white;font-family:Arial,sans-serif}
 header{background:#080808;padding:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
 .logo{font-size:25px;font-weight:bold;color:#ed2020}
 nav button{background:none;border:0;color:white;font-size:15px;margin:5px;cursor:pointer}
-.hero{padding:30px 18px;background:linear-gradient(90deg,#260000,#101010)}
+.hero{padding:30px 18px;background:linear-gradient(90deg,#420000,#101010)}
 .hero h1{font-size:30px;margin:0 0 10px}
 .hero p{color:#ddd}
 input,select{padding:13px;border-radius:7px;border:0;background:#252525;color:white;width:100%;margin:8px 0}
@@ -84,7 +84,7 @@ footer{text-align:center;color:#888;padding:25px}
 <p id="detailDescription"></p>
 <div id="seasonArea"></div>
 <div id="episodes"></div>
-<video id="player" controls playsinline></video>
+<video id="player" controls playsinline preload="metadata"></video>
 <p id="playerMessage">Choisis une vidéo disponible pour commencer la lecture.</p>
 </section>
 
@@ -92,7 +92,20 @@ footer{text-align:center;color:#888;padding:25px}
 
 <script>
 const films=[
-{title:"His Girl Friday",year:"1940",genre:"Comédie",description:"Une comédie classique américaine.",video:"https://archive.org/download/his_girl_friday/his_girl_friday_512kb.mp4"}
+{
+title:"His Girl Friday",
+year:"1940",
+genre:"Comédie",
+description:"Un grand classique américain : une journaliste retrouve son ancien mari, rédacteur en chef, qui tente de la convaincre de reprendre son travail.",
+video:"https://archive.org/download/his_girl_friday/his_girl_friday_512kb.mp4"
+},
+{
+title:"The General",
+year:"1926",
+genre:"Comédie",
+description:"Un conducteur de locomotive se lance dans une aventure pleine de péripéties pendant la guerre de Sécession.",
+video:"https://upload.wikimedia.org/wikipedia/commons/a/ab/The_General_1926_720p.webm"
+}
 ];
 
 const series=[
@@ -106,7 +119,11 @@ const series=[
 ["Empire","Drame"],
 ["BMF","Action"],
 ["Ruthless","Thriller"]
-].map(x=>({title:x[0],genre:x[1],description:"Série télévisée. Les épisodes doivent être ajoutés avec des sources vidéo autorisées."}));
+].map(x=>({
+title:x[0],
+genre:x[1],
+description:"Série télévisée. Les épisodes seront ajoutés avec des sources vidéo autorisées."
+}));
 
 let currentTab="home";
 
@@ -116,12 +133,13 @@ currentTab=tab;
 document.getElementById(id).classList.toggle("hidden",id!==tab);
 });
 document.getElementById("details").classList.add("hidden");
+stopPlayer();
 render();
 window.scrollTo(0,0);
 }
 
 function card(item,type){
-return `<div class="card" onclick="openItem('${type}','${item.title.replace(/'/g,"\\'")}')">
+return `<div class="card" onclick="openItem('${type}',${JSON.stringify(item.title)})">
 <div class="poster">${item.title}</div>
 <div class="info"><strong>${item.title}</strong><br>
 <small>${item.genre||""} ${item.year||""}</small></div>
@@ -131,46 +149,79 @@ return `<div class="card" onclick="openItem('${type}','${item.title.replace(/'/g
 function render(){
 let q=document.getElementById("search").value.toLowerCase();
 let g=document.getElementById("genre").value;
-let f=films.filter(x=>(x.title.toLowerCase().includes(q))&&(g==="Tous"||x.genre===g));
-let s=series.filter(x=>(x.title.toLowerCase().includes(q))&&(g==="Tous"||x.genre===g));
-document.getElementById("filmList").innerHTML=f.map(x=>card(x,"film")).join("")||"Aucun film trouvé.";
-document.getElementById("seriesList").innerHTML=s.map(x=>card(x,"series")).join("")||"Aucune série trouvée.";
-document.getElementById("homeList").innerHTML=[...f.map(x=>card(x,"film")),...s.map(x=>card(x,"series"))].join("")||"Aucun résultat.";
+
+let f=films.filter(x=>
+x.title.toLowerCase().includes(q)&&
+(g==="Tous"||x.genre===g)
+);
+
+let s=series.filter(x=>
+x.title.toLowerCase().includes(q)&&
+(g==="Tous"||x.genre===g)
+);
+
+document.getElementById("filmList").innerHTML=
+f.map(x=>card(x,"film")).join("")||"Aucun film trouvé.";
+
+document.getElementById("seriesList").innerHTML=
+s.map(x=>card(x,"series")).join("")||"Aucune série trouvée.";
+
+document.getElementById("homeList").innerHTML=
+[...f.map(x=>card(x,"film")),...s.map(x=>card(x,"series"))].join("")||"Aucun résultat.";
+}
+
+function stopPlayer(){
+let player=document.getElementById("player");
+player.pause();
+player.removeAttribute("src");
+player.load();
 }
 
 function openItem(type,title){
 let item=(type==="film"?films:series).find(x=>x.title===title);
+if(!item)return;
+
 document.getElementById("details").classList.remove("hidden");
 document.getElementById("detailTitle").textContent=item.title;
 document.getElementById("detailDescription").textContent=item.description;
 document.getElementById("seasonArea").innerHTML="";
 document.getElementById("episodes").innerHTML="";
+
+stopPlayer();
+
 let player=document.getElementById("player");
-player.pause();
-player.removeAttribute("src");
-player.load();
+let message=document.getElementById("playerMessage");
 
 if(type==="film"){
-document.getElementById("seasonArea").innerHTML="<h3>Film</h3>";
+document.getElementById("seasonArea").innerHTML="<h3>🎬 Film</h3>";
+
 if(item.video){
 player.src=item.video;
 player.load();
-document.getElementById("playerMessage").textContent="Appuie sur Lecture pour regarder le film.";
+message.textContent="Appuie sur Lecture. Si la vidéo ne démarre pas, la source peut être indisponible ou incompatible avec ton appareil.";
 }else{
-document.getElementById("playerMessage").textContent="Vidéo non disponible.";
+message.textContent="Vidéo non disponible.";
 }
 }else{
 document.getElementById("seasonArea").innerHTML="<h3>Saisons et épisodes</h3>";
-document.getElementById("episodes").innerHTML="<p>Les épisodes seront affichés ici lorsqu'ils auront été ajoutés avec leurs vidéos autorisées.</p>";
-document.getElementById("playerMessage").textContent="Aucune vidéo d'épisode n'est encore connectée.";
+document.getElementById("episodes").innerHTML=
+"<p>Les épisodes seront ajoutés avec leurs vidéos autorisées.</p>";
+message.textContent="Aucune vidéo d'épisode n'est encore connectée.";
 }
+
 document.getElementById("details").scrollIntoView({behavior:"smooth"});
 }
 
+document.getElementById("player").addEventListener("error",function(){
+document.getElementById("playerMessage").textContent=
+"Impossible de lire cette vidéo pour le moment. Essaie l'autre film ou réessaie plus tard.";
+});
+
 function closeDetails(){
 document.getElementById("details").classList.add("hidden");
-document.getElementById("player").pause();
+stopPlayer();
 }
+
 render();
 </script>
 </body>
