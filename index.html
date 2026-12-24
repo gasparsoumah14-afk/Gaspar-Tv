@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GASPAR TV - Films et Séries</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101010;color:white;font-family:Arial,sans-serif}
@@ -25,15 +26,16 @@ h2{font-size:21px}
 .info p{font-size:12px;color:#bbb;min-height:30px}
 button,select{background:#e50914;color:white;border:0;border-radius:6px;padding:11px;cursor:pointer}
 button{font-weight:bold}
+select{width:100%;margin:10px 0;font-size:15px}
 .detail{display:none;background:#191919;padding:18px;border-radius:10px;margin-top:20px}
 .detail h2{color:#e50914}
-select{width:100%;margin:10px 0;font-size:15px}
 .episodes{display:grid;gap:8px}
 .episode{background:#292929;padding:13px;border-radius:7px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .episode span{font-size:14px}
 .episode button{padding:8px;white-space:nowrap}
-#player{width:100%;margin-top:15px;background:#000;border-radius:8px}
+video{width:100%;margin-top:15px;background:#000;border-radius:8px}
 .note{font-size:12px;color:#bbb;line-height:1.5}
+.section-title{margin-top:30px}
 footer{text-align:center;padding:25px;color:#888;font-size:12px}
 @media(min-width:700px){
 .grid{grid-template-columns:repeat(4,1fr)}
@@ -41,12 +43,14 @@ footer{text-align:center;padding:25px;color:#888;font-size:12px}
 }
 </style>
 </head>
+
 <body>
 
 <header>
 <div class="logo">GASPAR TV</div>
 <nav>
 <a href="#accueil">Accueil</a>
+<a href="#films">Films</a>
 <a href="#series">Séries</a>
 </nav>
 </header>
@@ -56,13 +60,41 @@ footer{text-align:center;padding:25px;color:#888;font-size:12px}
 <div class="hero">
 <h1>Bienvenue sur GASPAR TV</h1>
 <p>Films et séries réunis au même endroit.</p>
-<button onclick="document.getElementById('series').scrollIntoView()">Découvrir les séries</button>
+<button onclick="document.getElementById('films').scrollIntoView()">Découvrir les films</button>
 </div>
+
+<!-- FILMS -->
+<h2 class="section-title" id="films">🎬 Films gratuits</h2>
+<p class="note">Découvre les films disponibles sur GASPAR TV.</p>
+
+<select id="filmGenre" onchange="filterFilms()">
+<option value="Tous">Tous les genres</option>
+<option value="Comédie">Comédie</option>
+<option value="Action">Action</option>
+<option value="Romance">Romance</option>
+<option value="Drame">Drame</option>
+<option value="Horreur">Horreur</option>
+<option value="Science-fiction">Science-fiction</option>
+<option value="Animation">Animation</option>
+<option value="Documentaire">Documentaire</option>
+</select>
+
+<div class="grid" id="filmCatalogue"></div>
+
+<div class="detail" id="filmDetail">
+<button onclick="closeFilm()">← Retour aux films</button>
+<h2 id="filmTitle"></h2>
+<p id="filmDescription"></p>
+<video id="filmPlayer" controls playsinline preload="metadata"></video>
+<p class="note" id="filmMessage">Choisis un film pour commencer.</p>
+</div>
+
+<!-- SERIES -->
+<h2 class="section-title" id="series">📺 Toutes les séries</h2>
 
 <h2>Rechercher une série</h2>
 <input class="search" id="search" placeholder="Rechercher un titre..." oninput="filterSeries()">
 
-<h2 id="series">Toutes les séries</h2>
 <div class="grid" id="catalogue"></div>
 
 <div class="detail" id="detail">
@@ -77,9 +109,7 @@ footer{text-align:center;padding:25px;color:#888;font-size:12px}
 <div class="episodes" id="episodes"></div>
 
 <video id="player" controls playsinline></video>
-<p class="note" id="playerMessage">
-Choisis un épisode pour voir sa disponibilité.
-</p>
+<p class="note" id="playerMessage">Choisis un épisode pour voir sa disponibilité.</p>
 </div>
 
 </div>
@@ -88,6 +118,7 @@ Choisis un épisode pour voir sa disponibilité.
 
 <script>
 
+// CATALOGUE DES SERIES
 const series = [
 {title:"All The Queen's Men",seasons:5,description:"Club, Madam et trahisons."},
 {title:"Beauty in Black",seasons:3,description:"Tyler Perry, club et famille riche."},
@@ -101,7 +132,18 @@ const series = [
 {title:"Ruthless",seasons:5,description:"Une histoire de secte et de danger."}
 ];
 
-// Les épisodes de POWER
+// PREMIER FILM POUR TESTER LE LECTEUR
+const films = [
+{
+title:"His Girl Friday",
+year:1940,
+genre:"Comédie",
+description:"Une comédie classique américaine avec une journaliste et son ancien mari.",
+video:"https://archive.org/download/his_girl_friday/his_girl_friday_512kb.mp4"
+}
+];
+
+// EPISODES DE POWER
 const powerEpisodes = [
 [
 ["Not Exactly How We Planned","Pas exactement comme prévu"],
@@ -180,12 +222,12 @@ const powerEpisodes = [
 ]
 ];
 
-// POWER BOOK II: GHOST - 4 SAISONS, 40 ÉPISODES
+// EPISODES DE POWER BOOK II: GHOST
 const powerBook2Episodes = [
 [
 ["The Stranger","L'Étranger"],
 ["Exceeding Expectations","De trop grandes espérances"],
-["Play the Game","Joueur le jeu !"],
+["Play the Game","Jouer le jeu"],
 ["The Prince","Le Prince"],
 ["The Gift of the Magi","Le cadeau des Rois mages"],
 ["Good vs. Evil","Le Bien contre le Mal"],
@@ -198,7 +240,7 @@ const powerBook2Episodes = [
 ["Free Will Is Never Free","Le libre arbitre n'est jamais libre"],
 ["Selfless Acts?","Par pur altruisme ?"],
 ["The Greater Good","Pour le bien de tous"],
-["Gettin' These Ends","Il faut cet argent !"],
+["Gettin' These Ends","Il faut cet argent"],
 ["Coming Home to Roost","On récolte ce que l'on sème"],
 ["What's Free?","C'est quoi, libre ?"],
 ["Forced My Hand","On m'a forcé la main"],
@@ -234,6 +276,67 @@ const powerBook2Episodes = [
 
 let currentSeries = null;
 
+// AFFICHER LES FILMS
+function renderFilms(list){
+const catalogue=document.getElementById("filmCatalogue");
+catalogue.innerHTML="";
+
+list.forEach(f=>{
+const card=document.createElement("div");
+card.className="card";
+
+card.innerHTML=`
+<div class="poster">${f.title}</div>
+<div class="info">
+<h3>${f.title}</h3>
+<p>${f.year} • ${f.genre}</p>
+<button>▶ Regarder</button>
+</div>`;
+
+card.querySelector("button").onclick=()=>openFilm(f);
+catalogue.appendChild(card);
+});
+}
+
+function filterFilms(){
+const genre=document.getElementById("filmGenre").value;
+renderFilms(
+genre==="Tous" ? films : films.filter(f=>f.genre===genre)
+);
+}
+
+function openFilm(f){
+document.getElementById("filmDetail").style.display="block";
+document.getElementById("filmTitle").textContent=f.title;
+document.getElementById("filmDescription").textContent=f.description;
+
+const player=document.getElementById("filmPlayer");
+player.pause();
+player.src=f.video;
+player.load();
+
+document.getElementById("filmMessage").textContent="Chargement du film...";
+
+document.getElementById("filmDetail").scrollIntoView({
+behavior:"smooth"
+});
+
+player.play().catch(()=>{
+document.getElementById("filmMessage").textContent=
+"Appuie sur Lecture pour démarrer le film.";
+});
+}
+
+function closeFilm(){
+const player=document.getElementById("filmPlayer");
+player.pause();
+player.removeAttribute("src");
+player.load();
+document.getElementById("filmDetail").style.display="none";
+document.getElementById("films").scrollIntoView();
+}
+
+// AFFICHER LES SERIES
 function renderCatalogue(list){
 const catalogue=document.getElementById("catalogue");
 catalogue.innerHTML="";
@@ -313,22 +416,11 @@ seasonTitles=powerBook2Episodes[season-1];
 
 if(seasonTitles){
 seasonTitles.forEach((episode,index)=>{
-createEpisode(
-index+1,
-episode[0],
-episode[1],
-season
-);
+createEpisode(index+1,episode[0],episode[1],season);
 });
 }else{
-const totalEpisodes=10;
-for(let i=1;i<=totalEpisodes;i++){
-createEpisode(
-i,
-"Épisode "+i,
-"",
-season
-);
+for(let i=1;i<=10;i++){
+createEpisode(i,"Épisode "+i,"",season);
 }
 }
 }
@@ -349,7 +441,6 @@ button.textContent="▶ Regarder";
 
 button.onclick=()=>{
 const player=document.getElementById("player");
-
 player.pause();
 player.removeAttribute("src");
 player.load();
@@ -359,7 +450,7 @@ currentSeries.title+
 " - Saison "+season+
 " - Épisode "+number+
 " : "+title+
-". Vidéo non disponible : une source vidéo autorisée est nécessaire.";
+". Une source vidéo autorisée est nécessaire pour regarder cet épisode.";
 };
 
 item.appendChild(label);
@@ -378,6 +469,8 @@ player.load();
 document.getElementById("series").scrollIntoView();
 }
 
+// LANCEMENT DU CATALOGUE
+renderFilms(films);
 renderCatalogue(series);
 
 </script>
