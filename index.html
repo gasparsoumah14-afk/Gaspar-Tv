@@ -101,7 +101,7 @@ const series = [
 {title:"Ruthless",seasons:5,description:"Une histoire de secte et de danger."}
 ];
 
-// Les 63 épisodes de POWER : titres originaux et traductions françaises
+// Les épisodes de POWER
 const powerEpisodes = [
 [
 ["Not Exactly How We Planned","Pas exactement comme prévu"],
@@ -180,6 +180,58 @@ const powerEpisodes = [
 ]
 ];
 
+// POWER BOOK II: GHOST - 4 SAISONS, 40 ÉPISODES
+const powerBook2Episodes = [
+[
+["The Stranger","L'Étranger"],
+["Exceeding Expectations","De trop grandes espérances"],
+["Play the Game","Joueur le jeu !"],
+["The Prince","Le Prince"],
+["The Gift of the Magi","Le cadeau des Rois mages"],
+["Good vs. Evil","Le Bien contre le Mal"],
+["Sex Week","La semaine du sexe"],
+["Family First","La famille avant tout"],
+["Monster","Monstre"],
+["Heart of Darkness","Le cœur des ténèbres"]
+],
+[
+["Free Will Is Never Free","Le libre arbitre n'est jamais libre"],
+["Selfless Acts?","Par pur altruisme ?"],
+["The Greater Good","Pour le bien de tous"],
+["Gettin' These Ends","Il faut cet argent !"],
+["Coming Home to Roost","On récolte ce que l'on sème"],
+["What's Free?","C'est quoi, libre ?"],
+["Forced My Hand","On m'a forcé la main"],
+["Drug Related","Liés à la drogue"],
+["A Fair Fight?","Un combat à la loyale ?"],
+["Love and War","Amour et guerre"]
+],
+[
+["Your Perception, Your Reality","Ta perception, ta réalité"],
+["Need vs. Greed","Besoin contre cupidité"],
+["Human Capital","Le capital humain"],
+["The Land of Opportunity","Le pays des opportunités"],
+["No More Second Chances","Fini les secondes chances"],
+["Land of Lies","La terre des mensonges"],
+["Deal or No Deal","On fait affaire ou pas"],
+["Sacrifice","Sacrifice"],
+["A Last Gift","Un dernier cadeau"],
+["Divided We Stand","Divisés, nous sommes debout"]
+],
+[
+["I Don't Die Easy","Je ne meurs pas facilement"],
+["To Thine Own Self","Reste fidèle à toi-même"],
+["Birthright","Droit de naissance"],
+["The Reckoning","Le jugement"],
+["Ego Death","La mort de l'ego"],
+["The Devil's Playground","Le terrain de jeu du diable"],
+["I Can't Fix This","Je ne peux pas réparer ça"],
+["Higher Calling","Une vocation supérieure"],
+["Married to the Game","Marié au jeu"],
+["Ghost in the Machine","Un fantôme dans la machine"]
+]
+];
+
 let currentSeries = null;
 
 function renderCatalogue(list){
@@ -253,6 +305,10 @@ let seasonTitles=null;
 
 if(currentSeries.title==="Power"){
 seasonTitles=powerEpisodes[season-1];
+}
+
+if(currentSeries.title==="Power Book II: Ghost"){
+seasonTitles=powerBook2Episodes[season-1];
 }
 
 if(seasonTitles){
