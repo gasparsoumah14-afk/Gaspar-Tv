@@ -30,7 +30,8 @@ button{font-weight:bold}
 select{width:100%;margin:10px 0;font-size:15px}
 .episodes{display:grid;gap:8px}
 .episode{background:#292929;padding:13px;border-radius:7px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.episode button{padding:8px}
+.episode span{font-size:14px}
+.episode button{padding:8px;white-space:nowrap}
 #player{width:100%;margin-top:15px;background:#000;border-radius:8px}
 .note{font-size:12px;color:#bbb;line-height:1.5}
 footer{text-align:center;padding:25px;color:#888;font-size:12px}
@@ -100,8 +101,84 @@ const series = [
 {title:"Ruthless",seasons:5,description:"Une histoire de secte et de danger."}
 ];
 
-// Nombre exact d'épisodes par saison de POWER
-const powerEpisodeCounts = [8,10,10,10,10,15];
+// Les 63 épisodes de POWER : titres originaux et traductions françaises
+const powerEpisodes = [
+[
+["Not Exactly How We Planned","Pas exactement comme prévu"],
+["Whoever He Is","Peu importe qui il est"],
+["This Is Real","C'est du vrai"],
+["Who Are You?","Qui es-tu ?"],
+["I Gotta Go","Je dois partir"],
+["Who You With?","Avec qui es-tu ?"],
+["Loyalty","Loyauté"],
+["Best Laid Plans","Nouvelle donne"]
+],
+[
+["Consequences","Conséquences"],
+["No Friends on the Street","Pas d'amis dans la rue"],
+["Like We're Any Other Couple","Comme un couple ordinaire"],
+["You're the Only Person I Can Trust","La seule personne en qui j'ai confiance"],
+["Who You Are and Who You Want to Be","Qui tu es et qui tu veux être"],
+["Why Her?","Pourquoi elle ?"],
+["You're Not the Man","Tu n'es pas cet homme"],
+["Three Moves Ahead","Trois coups d'avance"],
+["Time's Up","Fin de partie"],
+["Ghost Is Dead","Ghost est mort"]
+],
+[
+["Call Me James","Appelle-moi James"],
+["It's Never Over","Ce n'est jamais fini"],
+["I Got This on Lock","Tout est sous contrôle"],
+["Don't Worry, Baby","Ne t'inquiète pas, chérie"],
+["Help Me","Aide-moi"],
+["The Right Decision","La bonne décision"],
+["Don't Go","Ne t'en va pas"],
+["Trust Me","Fais-moi confiance"],
+["I Call the Shots","Je mène la danse"],
+["In My Best Interest","Dans mon intérêt"]
+],
+[
+["When I Get Out","Quand je sortirai"],
+["Things Are Going to Get Worse","Les choses vont empirer"],
+["The Kind of Man You Are","Le genre d'homme que tu es"],
+["We're in This Together","On est dans la même galère"],
+["Don't Thank Me","Ne me remercie pas"],
+["New Man","Un homme nouveau"],
+["You Lied to My Face","Tu m'as menti en face"],
+["It's Done","C'est fait"],
+["That Ain't Me","Ce n'est pas moi"],
+["You Can't Fix This","Tu ne peux pas réparer ça"]
+],
+[
+["Everyone Is Implicated","Tout le monde est impliqué"],
+["Damage Control","Limiter les dégâts"],
+["Are We on the Same Team?","Sommes-nous dans la même équipe ?"],
+["Second Chances","Deuxième chance"],
+["Happy Birthday","Joyeux anniversaire"],
+["A Changed Man?","Un homme changé ?"],
+["The Devil Inside","Le diable intérieur"],
+["A Friend of the Family","Un ami de la famille"],
+["There's a Snitch Among Us","Il y a une balance parmi nous"],
+["When This Is Over","Quand tout sera terminé"]
+],
+[
+["Murderers","Assassins"],
+["Whose Side Are You On?","Dans quel camp es-tu ?"],
+["Forgot About Dre","Sans oublier Dre"],
+["Why Is Tommy Still Alive?","Pourquoi Tommy est-il toujours en vie ?"],
+["King's Gambit","Le gambit du roi"],
+["Inside Man","L'homme de l'intérieur"],
+["Like Father, Like Son","Tel père, tel fils"],
+["Deal with the Devil","Un pacte avec le diable"],
+["Scorched Earth","Terre brûlée"],
+["No One Can Stop Me","Personne ne peut m'arrêter"],
+["Still DRE","Dre, fidèle à lui-même"],
+["He Always Wins","Il gagne toujours"],
+["It's All Your Fault","Tout est de ta faute"],
+["Reversal of Fortune","Revers de fortune"],
+["Exactly How We Planned","Exactement comme prévu"]
+]
+];
 
 let currentSeries = null;
 
@@ -172,19 +249,44 @@ const episodes=document.getElementById("episodes");
 
 episodes.innerHTML="";
 
-let totalEpisodes=10;
+let seasonTitles=null;
 
 if(currentSeries.title==="Power"){
-totalEpisodes=powerEpisodeCounts[season-1];
+seasonTitles=powerEpisodes[season-1];
 }
 
+if(seasonTitles){
+seasonTitles.forEach((episode,index)=>{
+createEpisode(
+index+1,
+episode[0],
+episode[1],
+season
+);
+});
+}else{
+const totalEpisodes=10;
 for(let i=1;i<=totalEpisodes;i++){
+createEpisode(
+i,
+"Épisode "+i,
+"",
+season
+);
+}
+}
+}
+
+function createEpisode(number,title,frenchTitle,season){
+const episodes=document.getElementById("episodes");
 
 const item=document.createElement("div");
 item.className="episode";
 
-const title=document.createElement("span");
-title.textContent="Épisode "+i;
+const label=document.createElement("span");
+label.textContent=
+"Épisode "+number+" : "+title+
+(frenchTitle?" ("+frenchTitle+")":"");
 
 const button=document.createElement("button");
 button.textContent="▶ Regarder";
@@ -199,15 +301,14 @@ player.load();
 document.getElementById("playerMessage").textContent=
 currentSeries.title+
 " - Saison "+season+
-" - Épisode "+i+
-" : vidéo non disponible. Une source vidéo autorisée est nécessaire.";
-
+" - Épisode "+number+
+" : "+title+
+". Vidéo non disponible : une source vidéo autorisée est nécessaire.";
 };
 
-item.appendChild(title);
+item.appendChild(label);
 item.appendChild(button);
 episodes.appendChild(item);
-}
 }
 
 function closeSeries(){
