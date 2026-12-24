@@ -1,34 +1,165 @@
-<video id="video" controls playsinline>
-<source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
-</video>
-<!-- Ton contenu GASPAR TV -->
 
-<section>
-<h2>▶ Lecteur GASPAR TV</h2>
-<div class="player" id="player">
-<video id="video" controls playsinline>
-<source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
-</video>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GASPAR TV - Films et Séries</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101010;color:white;font-family:Arial,sans-serif}
+header{background:#080808;padding:18px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+.logo{font-size:25px;font-weight:bold;color:#e50914}
+nav a{color:white;text-decoration:none;margin-left:12px;font-size:13px}
+.container{padding:18px}
+h2{font-size:21px}
+.search{width:100%;padding:14px;border:1px solid #444;border-radius:8px;background:#222;color:white;font-size:16px}
+.hero{padding:30px 20px;background:linear-gradient(90deg,#300000,#111);border-radius:12px;margin-top:18px}
+.hero h1{font-size:30px;margin:0 0 10px}
+.hero p{color:#ddd}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.card{background:#202020;border-radius:10px;overflow:hidden}
+.poster{height:145px;background:linear-gradient(140deg,#570000,#171717);display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;font-size:21px;font-weight:bold;color:white}
+.info{padding:12px}
+.info h3{margin:0 0 7px;font-size:16px}
+.info p{font-size:12px;color:#bbb;min-height:30px}
+button,select{background:#e50914;color:white;border:0;border-radius:6px;padding:11px;cursor:pointer}
+button{font-weight:bold}
+.detail{display:none;background:#191919;padding:18px;border-radius:10px;margin-top:20px}
+.detail h2{color:#e50914}
+select{width:100%;margin:10px 0;font-size:15px}
+.episodes{display:grid;gap:8px}
+.episode{background:#292929;padding:13px;border-radius:7px;display:flex;justify-content:space-between;align-items:center}
+.episode button{padding:8px}
+#player{width:100%;margin-top:15px;background:#000;border-radius:8px}
+.note{font-size:12px;color:#bbb;line-height:1.5}
+footer{text-align:center;padding:25px;color:#888;font-size:12px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}.poster{height:210px}}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">GASPAR TV</div>
+<nav>
+<a href="#accueil">Accueil</a>
+<a href="#series">Séries</a>
+</nav>
+</header>
+
+<div class="container" id="accueil">
+
+<div class="hero">
+<h1>Bienvenue sur GASPAR TV</h1>
+<p>Films et séries réunis au même endroit.</p>
+<button onclick="document.getElementById('series').scrollIntoView()">Découvrir les séries</button>
 </div>
-</section>
+
+<h2>Rechercher une série</h2>
+<input class="search" id="search" placeholder="Rechercher un titre..." oninput="filterSeries()">
+
+<h2 id="series">Toutes les séries</h2>
+<div class="grid" id="catalogue"></div>
+
+<div class="detail" id="detail">
+<button onclick="closeSeries()">← Retour au catalogue</button>
+<h2 id="seriesTitle"></h2>
+<p id="seriesDescription"></p>
+<label for="season">Choisir une saison</label>
+<select id="season" onchange="showEpisodes()"></select>
+<h3>Épisodes</h3>
+<div class="episodes" id="episodes"></div>
+<video id="player" controls playsinline></video>
+<p class="note" id="playerMessage">Choisis un épisode pour voir son état de disponibilité.</p>
+</div>
+
+</div>
+
+<footer>© GASPAR TV - Tous droits réservés</footer>
 
 <script>
-function playFilm(){
-let player=document.getElementById('player');
-let video=document.getElementById('video');
-player.style.display='block';
-player.scrollIntoView({behavior:'smooth'});
-video.play().catch(function(){
-alert('Appuie sur Lecture pour démarrer la vidéo.');
+const series = [
+{title:"All The Queen's Men",seasons:5,description:"Club, Madam et trahisons."},
+{title:"Beauty in Black",seasons:3,description:"Tyler Perry, club et famille riche."},
+{title:"P-Valley",seasons:3,description:"Danseuses, club et danger."},
+{title:"Power",seasons:6,description:"Boîte de nuit, drogue et Ghost."},
+{title:"Power Book II: Ghost",seasons:4,description:"La suite de Power."},
+{title:"Queen of the South",seasons:5,description:"Une femme devient reine du trafic."},
+{title:"Snowfall",seasons:6,description:"L'ascension dans le monde de la drogue."},
+{title:"Empire",seasons:6,description:"Musique, famille et pouvoir."},
+{title:"BMF",seasons:4,description:"Deux frères, argent et ambition."},
+{title:"Ruthless",seasons:5,description:"Une histoire de secte et de danger."}
+];
+
+let currentSeries = null;
+
+function renderCatalogue(list){
+const catalogue=document.getElementById("catalogue");
+catalogue.innerHTML="";
+list.forEach((s)=>{
+const card=document.createElement("div");
+card.className="card";
+card.innerHTML=`
+<div class="poster">${s.title}</div>
+<div class="info">
+<h3>${s.title}</h3>
+<p>${s.description}</p>
+<p>${s.seasons} saisons</p>
+<button>Voir la série</button>
+</div>`;
+card.querySelector("button").onclick=()=>openSeries(s);
+catalogue.appendChild(card);
 });
 }
 
-function closePlayer(){
-let video=document.getElementById('video');
-video.pause();
-document.getElementById('player').style.display='none';
+function filterSeries(){
+const q=document.getElementById("search").value.toLowerCase();
+renderCatalogue(series.filter(s=>s.title.toLowerCase().includes(q)));
 }
-</script>
 
+function openSeries(s){
+currentSeries=s;
+document.getElementById("detail").style.display="block";
+document.getElementById("seriesTitle").textContent=s.title;
+document.getElementById("seriesDescription").textContent=s.description;
+const select=document.getElementById("season");
+select.innerHTML="";
+for(let i=1;i<=s.seasons;i++){
+const option=document.createElement("option");
+option.value=i;
+option.textContent="Saison "+i;
+select.appendChild(option);
+}
+document.getElementById("player").removeAttribute("src");
+document.getElementById("playerMessage").textContent="Les vidéos autorisées doivent être ajoutées pour regarder les épisodes.";
+showEpisodes();
+document.getElementById("detail").scrollIntoView({behavior:"smooth"});
+}
+
+function showEpisodes(){
+const season=document.getElementById("season").value;
+const episodes=document.getElementById("episodes");
+episodes.innerHTML="";
+for(let i=1;i<=10;i++){
+const item=document.createElement("div");
+item.className="episode";
+item.innerHTML=`<span>Épisode ${i}</span><button>Regarder</button>`;
+item.querySelector("button").onclick=()=>{
+document.getElementById("playerMessage").textContent=
+"Épisode "+i+" - Saison "+season+" : vidéo non ajoutée. Ajoute une source vidéo autorisée pour le lire.";
+document.getElementById("player").removeAttribute("src");
+};
+episodes.appendChild(item);
+}
+}
+
+function closeSeries(){
+document.getElementById("detail").style.display="none";
+document.getElementById("player").pause();
+document.getElementById("series").scrollIntoView();
+}
+
+renderCatalogue(series);
+</script>
 </body>
 </html>
