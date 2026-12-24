@@ -3,476 +3,175 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GASPAR TV - Films et Séries</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GASPAR TV</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101010;color:white;font-family:Arial,sans-serif}
-header{background:#080808;padding:18px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
-.logo{font-size:25px;font-weight:bold;color:#e50914}
-nav a{color:white;text-decoration:none;margin-left:12px;font-size:13px}
-.container{padding:18px}
-h2{font-size:21px}
-.search{width:100%;padding:14px;border:1px solid #444;border-radius:8px;background:#222;color:white;font-size:16px}
-.hero{padding:30px 20px;background:linear-gradient(90deg,#300000,#111);border-radius:12px;margin-top:18px}
+header{background:#080808;padding:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.logo{font-size:25px;font-weight:bold;color:#ed2020}
+nav button{background:none;border:0;color:white;font-size:15px;margin:5px;cursor:pointer}
+.hero{padding:30px 18px;background:linear-gradient(90deg,#260000,#101010)}
 .hero h1{font-size:30px;margin:0 0 10px}
 .hero p{color:#ddd}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
-.card{background:#202020;border-radius:10px;overflow:hidden}
-.poster{height:145px;background:linear-gradient(140deg,#570000,#171717);display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;font-size:21px;font-weight:bold;color:white}
-.info{padding:12px}
-.info h3{margin:0 0 7px;font-size:16px}
-.info p{font-size:12px;color:#bbb;min-height:30px}
-button,select{background:#e50914;color:white;border:0;border-radius:6px;padding:11px;cursor:pointer}
-button{font-weight:bold}
-select{width:100%;margin:10px 0;font-size:15px}
-.detail{display:none;background:#191919;padding:18px;border-radius:10px;margin-top:20px}
-.detail h2{color:#e50914}
-.episodes{display:grid;gap:8px}
-.episode{background:#292929;padding:13px;border-radius:7px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.episode span{font-size:14px}
-.episode button{padding:8px;white-space:nowrap}
-video{width:100%;margin-top:15px;background:#000;border-radius:8px}
-.note{font-size:12px;color:#bbb;line-height:1.5}
-.section-title{margin-top:30px}
-footer{text-align:center;padding:25px;color:#888;font-size:12px}
-@media(min-width:700px){
-.grid{grid-template-columns:repeat(4,1fr)}
-.poster{height:210px}
-}
+input,select{padding:13px;border-radius:7px;border:0;background:#252525;color:white;width:100%;margin:8px 0}
+.controls{padding:12px}
+h2{padding:0 15px}
+.catalogue{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px}
+.card{background:#202020;border-radius:9px;overflow:hidden;cursor:pointer}
+.poster{height:145px;background:linear-gradient(135deg,#650000,#171717);display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;font-size:19px;font-weight:bold}
+.info{padding:10px}
+.info small{color:#bbb}
+.red{background:#e51d25;color:white;border:0;padding:10px 14px;border-radius:6px;cursor:pointer}
+#details{padding:16px;background:#1b1b1b;margin:12px;border-radius:10px}
+video{width:100%;max-height:400px;background:black;margin-top:12px}
+.hidden{display:none}
+#episodes button{display:block;width:100%;padding:12px;margin:6px 0;background:#292929;color:white;border:0;text-align:left;border-radius:6px}
+footer{text-align:center;color:#888;padding:25px}
+@media(min-width:700px){.catalogue{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 </head>
-
 <body>
 
 <header>
 <div class="logo">GASPAR TV</div>
 <nav>
-<a href="#accueil">Accueil</a>
-<a href="#films">Films</a>
-<a href="#series">Séries</a>
+<button onclick="showTab('home')">Accueil</button>
+<button onclick="showTab('films')">Films</button>
+<button onclick="showTab('series')">Séries</button>
 </nav>
 </header>
 
-<div class="container" id="accueil">
-
-<div class="hero">
+<section class="hero">
 <h1>Bienvenue sur GASPAR TV</h1>
-<p>Films et séries réunis au même endroit.</p>
-<button onclick="document.getElementById('films').scrollIntoView()">Découvrir les films</button>
-</div>
+<p>Films et séries au même endroit.</p>
+</section>
 
-<!-- FILMS -->
-<h2 class="section-title" id="films">🎬 Films gratuits</h2>
-<p class="note">Découvre les films disponibles sur GASPAR TV.</p>
-
-<select id="filmGenre" onchange="filterFilms()">
+<div class="controls">
+<input id="search" placeholder="Rechercher un film ou une série..." oninput="render()">
+<select id="genre" onchange="render()">
 <option value="Tous">Tous les genres</option>
-<option value="Comédie">Comédie</option>
-<option value="Action">Action</option>
-<option value="Romance">Romance</option>
-<option value="Drame">Drame</option>
-<option value="Horreur">Horreur</option>
-<option value="Science-fiction">Science-fiction</option>
-<option value="Animation">Animation</option>
-<option value="Documentaire">Documentaire</option>
+<option>Action</option>
+<option>Comédie</option>
+<option>Drame</option>
+<option>Romance</option>
+<option>Horreur</option>
+<option>Thriller</option>
+<option>Science-fiction</option>
+<option>Animation</option>
+<option>Documentaire</option>
 </select>
-
-<div class="grid" id="filmCatalogue"></div>
-
-<div class="detail" id="filmDetail">
-<button onclick="closeFilm()">← Retour aux films</button>
-<h2 id="filmTitle"></h2>
-<p id="filmDescription"></p>
-<video id="filmPlayer" controls playsinline preload="metadata"></video>
-<p class="note" id="filmMessage">Choisis un film pour commencer.</p>
 </div>
 
-<!-- SERIES -->
-<h2 class="section-title" id="series">📺 Toutes les séries</h2>
+<section id="home">
+<h2>À découvrir</h2>
+<div class="catalogue" id="homeList"></div>
+</section>
 
-<h2>Rechercher une série</h2>
-<input class="search" id="search" placeholder="Rechercher un titre..." oninput="filterSeries()">
+<section id="films" class="hidden">
+<h2>🎬 Tous les films</h2>
+<div class="catalogue" id="filmList"></div>
+</section>
 
-<div class="grid" id="catalogue"></div>
+<section id="series" class="hidden">
+<h2>📺 Toutes les séries</h2>
+<div class="catalogue" id="seriesList"></div>
+</section>
 
-<div class="detail" id="detail">
-<button onclick="closeSeries()">← Retour au catalogue</button>
-<h2 id="seriesTitle"></h2>
-<p id="seriesDescription"></p>
-
-<label for="season">Choisir une saison</label>
-<select id="season" onchange="showEpisodes()"></select>
-
-<h3>Épisodes</h3>
-<div class="episodes" id="episodes"></div>
-
+<section id="details" class="hidden">
+<button class="red" onclick="closeDetails()">← Retour</button>
+<h2 id="detailTitle"></h2>
+<p id="detailDescription"></p>
+<div id="seasonArea"></div>
+<div id="episodes"></div>
 <video id="player" controls playsinline></video>
-<p class="note" id="playerMessage">Choisis un épisode pour voir sa disponibilité.</p>
-</div>
+<p id="playerMessage">Choisis une vidéo disponible pour commencer la lecture.</p>
+</section>
 
-</div>
-
-<footer>© GASPAR TV - Tous droits réservés</footer>
+<footer>© GASPAR TV - Films et Séries</footer>
 
 <script>
-
-// CATALOGUE DES SERIES
-const series = [
-{title:"All The Queen's Men",seasons:5,description:"Club, Madam et trahisons."},
-{title:"Beauty in Black",seasons:3,description:"Tyler Perry, club et famille riche."},
-{title:"P-Valley",seasons:3,description:"Danseuses, club et danger."},
-{title:"Power",seasons:6,description:"Boîte de nuit, drogue et Ghost."},
-{title:"Power Book II: Ghost",seasons:4,description:"La suite de Power."},
-{title:"Queen of the South",seasons:5,description:"Une femme devient reine du trafic."},
-{title:"Snowfall",seasons:6,description:"L'ascension dans le monde de la drogue."},
-{title:"Empire",seasons:6,description:"Musique, famille et pouvoir."},
-{title:"BMF",seasons:4,description:"Deux frères, argent et ambition."},
-{title:"Ruthless",seasons:5,description:"Une histoire de secte et de danger."}
+const films=[
+{title:"His Girl Friday",year:"1940",genre:"Comédie",description:"Une comédie classique américaine.",video:"https://archive.org/download/his_girl_friday/his_girl_friday_512kb.mp4"}
 ];
 
-// PREMIER FILM POUR TESTER LE LECTEUR
-const films = [
-{
-title:"His Girl Friday",
-year:1940,
-genre:"Comédie",
-description:"Une comédie classique américaine avec une journaliste et son ancien mari.",
-video:"https://archive.org/download/his_girl_friday/his_girl_friday_512kb.mp4"
+const series=[
+["All The Queen's Men","Drame"],
+["Beauty in Black","Drame"],
+["P-Valley","Drame"],
+["Power","Drame"],
+["Power Book II: Ghost","Action"],
+["Queen of the South","Action"],
+["Snowfall","Drame"],
+["Empire","Drame"],
+["BMF","Action"],
+["Ruthless","Thriller"]
+].map(x=>({title:x[0],genre:x[1],description:"Série télévisée. Les épisodes doivent être ajoutés avec des sources vidéo autorisées."}));
+
+let currentTab="home";
+
+function showTab(tab){
+currentTab=tab;
+["home","films","series"].forEach(id=>{
+document.getElementById(id).classList.toggle("hidden",id!==tab);
+});
+document.getElementById("details").classList.add("hidden");
+render();
+window.scrollTo(0,0);
 }
-];
 
-// EPISODES DE POWER
-const powerEpisodes = [
-[
-["Not Exactly How We Planned","Pas exactement comme prévu"],
-["Whoever He Is","Peu importe qui il est"],
-["This Is Real","C'est du vrai"],
-["Who Are You?","Qui es-tu ?"],
-["I Gotta Go","Je dois partir"],
-["Who You With?","Avec qui es-tu ?"],
-["Loyalty","Loyauté"],
-["Best Laid Plans","Nouvelle donne"]
-],
-[
-["Consequences","Conséquences"],
-["No Friends on the Street","Pas d'amis dans la rue"],
-["Like We're Any Other Couple","Comme un couple ordinaire"],
-["You're the Only Person I Can Trust","La seule personne en qui j'ai confiance"],
-["Who You Are and Who You Want to Be","Qui tu es et qui tu veux être"],
-["Why Her?","Pourquoi elle ?"],
-["You're Not the Man","Tu n'es pas cet homme"],
-["Three Moves Ahead","Trois coups d'avance"],
-["Time's Up","Fin de partie"],
-["Ghost Is Dead","Ghost est mort"]
-],
-[
-["Call Me James","Appelle-moi James"],
-["It's Never Over","Ce n'est jamais fini"],
-["I Got This on Lock","Tout est sous contrôle"],
-["Don't Worry, Baby","Ne t'inquiète pas, chérie"],
-["Help Me","Aide-moi"],
-["The Right Decision","La bonne décision"],
-["Don't Go","Ne t'en va pas"],
-["Trust Me","Fais-moi confiance"],
-["I Call the Shots","Je mène la danse"],
-["In My Best Interest","Dans mon intérêt"]
-],
-[
-["When I Get Out","Quand je sortirai"],
-["Things Are Going to Get Worse","Les choses vont empirer"],
-["The Kind of Man You Are","Le genre d'homme que tu es"],
-["We're in This Together","On est dans la même galère"],
-["Don't Thank Me","Ne me remercie pas"],
-["New Man","Un homme nouveau"],
-["You Lied to My Face","Tu m'as menti en face"],
-["It's Done","C'est fait"],
-["That Ain't Me","Ce n'est pas moi"],
-["You Can't Fix This","Tu ne peux pas réparer ça"]
-],
-[
-["Everyone Is Implicated","Tout le monde est impliqué"],
-["Damage Control","Limiter les dégâts"],
-["Are We on the Same Team?","Sommes-nous dans la même équipe ?"],
-["Second Chances","Deuxième chance"],
-["Happy Birthday","Joyeux anniversaire"],
-["A Changed Man?","Un homme changé ?"],
-["The Devil Inside","Le diable intérieur"],
-["A Friend of the Family","Un ami de la famille"],
-["There's a Snitch Among Us","Il y a une balance parmi nous"],
-["When This Is Over","Quand tout sera terminé"]
-],
-[
-["Murderers","Assassins"],
-["Whose Side Are You On?","Dans quel camp es-tu ?"],
-["Forgot About Dre","Sans oublier Dre"],
-["Why Is Tommy Still Alive?","Pourquoi Tommy est-il toujours en vie ?"],
-["King's Gambit","Le gambit du roi"],
-["Inside Man","L'homme de l'intérieur"],
-["Like Father, Like Son","Tel père, tel fils"],
-["Deal with the Devil","Un pacte avec le diable"],
-["Scorched Earth","Terre brûlée"],
-["No One Can Stop Me","Personne ne peut m'arrêter"],
-["Still DRE","Dre, fidèle à lui-même"],
-["He Always Wins","Il gagne toujours"],
-["It's All Your Fault","Tout est de ta faute"],
-["Reversal of Fortune","Revers de fortune"],
-["Exactly How We Planned","Exactement comme prévu"]
-]
-];
-
-// EPISODES DE POWER BOOK II: GHOST
-const powerBook2Episodes = [
-[
-["The Stranger","L'Étranger"],
-["Exceeding Expectations","De trop grandes espérances"],
-["Play the Game","Jouer le jeu"],
-["The Prince","Le Prince"],
-["The Gift of the Magi","Le cadeau des Rois mages"],
-["Good vs. Evil","Le Bien contre le Mal"],
-["Sex Week","La semaine du sexe"],
-["Family First","La famille avant tout"],
-["Monster","Monstre"],
-["Heart of Darkness","Le cœur des ténèbres"]
-],
-[
-["Free Will Is Never Free","Le libre arbitre n'est jamais libre"],
-["Selfless Acts?","Par pur altruisme ?"],
-["The Greater Good","Pour le bien de tous"],
-["Gettin' These Ends","Il faut cet argent"],
-["Coming Home to Roost","On récolte ce que l'on sème"],
-["What's Free?","C'est quoi, libre ?"],
-["Forced My Hand","On m'a forcé la main"],
-["Drug Related","Liés à la drogue"],
-["A Fair Fight?","Un combat à la loyale ?"],
-["Love and War","Amour et guerre"]
-],
-[
-["Your Perception, Your Reality","Ta perception, ta réalité"],
-["Need vs. Greed","Besoin contre cupidité"],
-["Human Capital","Le capital humain"],
-["The Land of Opportunity","Le pays des opportunités"],
-["No More Second Chances","Fini les secondes chances"],
-["Land of Lies","La terre des mensonges"],
-["Deal or No Deal","On fait affaire ou pas"],
-["Sacrifice","Sacrifice"],
-["A Last Gift","Un dernier cadeau"],
-["Divided We Stand","Divisés, nous sommes debout"]
-],
-[
-["I Don't Die Easy","Je ne meurs pas facilement"],
-["To Thine Own Self","Reste fidèle à toi-même"],
-["Birthright","Droit de naissance"],
-["The Reckoning","Le jugement"],
-["Ego Death","La mort de l'ego"],
-["The Devil's Playground","Le terrain de jeu du diable"],
-["I Can't Fix This","Je ne peux pas réparer ça"],
-["Higher Calling","Une vocation supérieure"],
-["Married to the Game","Marié au jeu"],
-["Ghost in the Machine","Un fantôme dans la machine"]
-]
-];
-
-let currentSeries = null;
-
-// AFFICHER LES FILMS
-function renderFilms(list){
-const catalogue=document.getElementById("filmCatalogue");
-catalogue.innerHTML="";
-
-list.forEach(f=>{
-const card=document.createElement("div");
-card.className="card";
-
-card.innerHTML=`
-<div class="poster">${f.title}</div>
-<div class="info">
-<h3>${f.title}</h3>
-<p>${f.year} • ${f.genre}</p>
-<button>▶ Regarder</button>
+function card(item,type){
+return `<div class="card" onclick="openItem('${type}','${item.title.replace(/'/g,"\\'")}')">
+<div class="poster">${item.title}</div>
+<div class="info"><strong>${item.title}</strong><br>
+<small>${item.genre||""} ${item.year||""}</small></div>
 </div>`;
-
-card.querySelector("button").onclick=()=>openFilm(f);
-catalogue.appendChild(card);
-});
 }
 
-function filterFilms(){
-const genre=document.getElementById("filmGenre").value;
-renderFilms(
-genre==="Tous" ? films : films.filter(f=>f.genre===genre)
-);
+function render(){
+let q=document.getElementById("search").value.toLowerCase();
+let g=document.getElementById("genre").value;
+let f=films.filter(x=>(x.title.toLowerCase().includes(q))&&(g==="Tous"||x.genre===g));
+let s=series.filter(x=>(x.title.toLowerCase().includes(q))&&(g==="Tous"||x.genre===g));
+document.getElementById("filmList").innerHTML=f.map(x=>card(x,"film")).join("")||"Aucun film trouvé.";
+document.getElementById("seriesList").innerHTML=s.map(x=>card(x,"series")).join("")||"Aucune série trouvée.";
+document.getElementById("homeList").innerHTML=[...f.map(x=>card(x,"film")),...s.map(x=>card(x,"series"))].join("")||"Aucun résultat.";
 }
 
-function openFilm(f){
-document.getElementById("filmDetail").style.display="block";
-document.getElementById("filmTitle").textContent=f.title;
-document.getElementById("filmDescription").textContent=f.description;
-
-const player=document.getElementById("filmPlayer");
-player.pause();
-player.src=f.video;
-player.load();
-
-document.getElementById("filmMessage").textContent="Chargement du film...";
-
-document.getElementById("filmDetail").scrollIntoView({
-behavior:"smooth"
-});
-
-player.play().catch(()=>{
-document.getElementById("filmMessage").textContent=
-"Appuie sur Lecture pour démarrer le film.";
-});
-}
-
-function closeFilm(){
-const player=document.getElementById("filmPlayer");
-player.pause();
-player.removeAttribute("src");
-player.load();
-document.getElementById("filmDetail").style.display="none";
-document.getElementById("films").scrollIntoView();
-}
-
-// AFFICHER LES SERIES
-function renderCatalogue(list){
-const catalogue=document.getElementById("catalogue");
-catalogue.innerHTML="";
-
-list.forEach(s=>{
-const card=document.createElement("div");
-card.className="card";
-
-card.innerHTML=`
-<div class="poster">${s.title}</div>
-<div class="info">
-<h3>${s.title}</h3>
-<p>${s.description}</p>
-<p>${s.seasons} saisons</p>
-<button>Voir la série</button>
-</div>`;
-
-card.querySelector("button").onclick=()=>openSeries(s);
-catalogue.appendChild(card);
-});
-}
-
-function filterSeries(){
-const q=document.getElementById("search").value.toLowerCase();
-renderCatalogue(
-series.filter(s=>s.title.toLowerCase().includes(q))
-);
-}
-
-function openSeries(s){
-currentSeries=s;
-
-document.getElementById("detail").style.display="block";
-document.getElementById("seriesTitle").textContent=s.title;
-document.getElementById("seriesDescription").textContent=s.description;
-
-const select=document.getElementById("season");
-select.innerHTML="";
-
-for(let i=1;i<=s.seasons;i++){
-const option=document.createElement("option");
-option.value=i;
-option.textContent="Saison "+i;
-select.appendChild(option);
-}
-
-const player=document.getElementById("player");
+function openItem(type,title){
+let item=(type==="film"?films:series).find(x=>x.title===title);
+document.getElementById("details").classList.remove("hidden");
+document.getElementById("detailTitle").textContent=item.title;
+document.getElementById("detailDescription").textContent=item.description;
+document.getElementById("seasonArea").innerHTML="";
+document.getElementById("episodes").innerHTML="";
+let player=document.getElementById("player");
 player.pause();
 player.removeAttribute("src");
 player.load();
 
-document.getElementById("playerMessage").textContent=
-"Les vidéos autorisées doivent être ajoutées pour regarder les épisodes.";
-
-showEpisodes();
-
-document.getElementById("detail").scrollIntoView({
-behavior:"smooth"
-});
-}
-
-function showEpisodes(){
-const season=Number(document.getElementById("season").value);
-const episodes=document.getElementById("episodes");
-
-episodes.innerHTML="";
-
-let seasonTitles=null;
-
-if(currentSeries.title==="Power"){
-seasonTitles=powerEpisodes[season-1];
-}
-
-if(currentSeries.title==="Power Book II: Ghost"){
-seasonTitles=powerBook2Episodes[season-1];
-}
-
-if(seasonTitles){
-seasonTitles.forEach((episode,index)=>{
-createEpisode(index+1,episode[0],episode[1],season);
-});
+if(type==="film"){
+document.getElementById("seasonArea").innerHTML="<h3>Film</h3>";
+if(item.video){
+player.src=item.video;
+player.load();
+document.getElementById("playerMessage").textContent="Appuie sur Lecture pour regarder le film.";
 }else{
-for(let i=1;i<=10;i++){
-createEpisode(i,"Épisode "+i,"",season);
+document.getElementById("playerMessage").textContent="Vidéo non disponible.";
 }
+}else{
+document.getElementById("seasonArea").innerHTML="<h3>Saisons et épisodes</h3>";
+document.getElementById("episodes").innerHTML="<p>Les épisodes seront affichés ici lorsqu'ils auront été ajoutés avec leurs vidéos autorisées.</p>";
+document.getElementById("playerMessage").textContent="Aucune vidéo d'épisode n'est encore connectée.";
 }
-}
-
-function createEpisode(number,title,frenchTitle,season){
-const episodes=document.getElementById("episodes");
-
-const item=document.createElement("div");
-item.className="episode";
-
-const label=document.createElement("span");
-label.textContent=
-"Épisode "+number+" : "+title+
-(frenchTitle?" ("+frenchTitle+")":"");
-
-const button=document.createElement("button");
-button.textContent="▶ Regarder";
-
-button.onclick=()=>{
-const player=document.getElementById("player");
-player.pause();
-player.removeAttribute("src");
-player.load();
-
-document.getElementById("playerMessage").textContent=
-currentSeries.title+
-" - Saison "+season+
-" - Épisode "+number+
-" : "+title+
-". Une source vidéo autorisée est nécessaire pour regarder cet épisode.";
-};
-
-item.appendChild(label);
-item.appendChild(button);
-episodes.appendChild(item);
+document.getElementById("details").scrollIntoView({behavior:"smooth"});
 }
 
-function closeSeries(){
-document.getElementById("detail").style.display="none";
-
-const player=document.getElementById("player");
-player.pause();
-player.removeAttribute("src");
-player.load();
-
-document.getElementById("series").scrollIntoView();
+function closeDetails(){
+document.getElementById("details").classList.add("hidden");
+document.getElementById("player").pause();
 }
-
-// LANCEMENT DU CATALOGUE
-renderFilms(films);
-renderCatalogue(series);
-
+render();
 </script>
 </body>
 </html>
