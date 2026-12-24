@@ -26,7 +26,9 @@ h2{padding:0 15px}
 #details{padding:16px;background:#1b1b1b;margin:12px;border-radius:10px}
 video{width:100%;max-height:400px;background:black;margin-top:12px}
 .hidden{display:none}
-#episodes button{display:block;width:100%;padding:12px;margin:6px 0;background:#292929;color:white;border:0;text-align:left;border-radius:6px}
+#episodes button{display:block;width:100%;padding:12px;margin:6px 0;background:#292929;color:white;border:0;text-align:left;border-radius:6px;cursor:pointer}
+#seasonArea select{width:100%}
+.notice{background:#292020;border-left:4px solid #e51d25;padding:12px;margin:12px 0;border-radius:5px;color:#eee}
 footer{text-align:center;color:#888;padding:25px}
 @media(min-width:700px){.catalogue{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
@@ -108,6 +110,103 @@ video:"https://upload.wikimedia.org/wikipedia/commons/a/ab/The_General_1926_720p
 }
 ];
 
+// Liste des 63 épisodes de Power
+const powerSeasons=[
+{
+name:"Saison 1",
+episodes:[
+"Not Exactly How We Planned",
+"Whoever He Is",
+"This Is Real",
+"Who Are You?",
+"I Gotta Go",
+"Who You With?",
+"Loyalty",
+"Best Laid Plans"
+]
+},
+{
+name:"Saison 2",
+episodes:[
+"Consequences",
+"No Friends on the Street",
+"Like We're Any Other Couple",
+"You're the Only Person I Can Trust",
+"Who You Are and Who You Want to Be",
+"Why Her?",
+"You're Not the Man",
+"Three Moves Ahead",
+"Time's Up",
+"Ghost Is Dead"
+]
+},
+{
+name:"Saison 3",
+episodes:[
+"Call Me James",
+"It's Never Over",
+"I Got This on Lock",
+"Don't Worry, Baby",
+"Help Me",
+"The Right Decision",
+"Don't Go",
+"Trust Me",
+"I Call the Shots",
+"In My Best Interest"
+]
+},
+{
+name:"Saison 4",
+episodes:[
+"When I Get Out",
+"Things Are Going to Get Worse",
+"The Kind of Man You Are",
+"We're in This Together",
+"Don't Thank Me",
+"New Man",
+"You Lied to My Face",
+"It's Done",
+"That Ain't Me",
+"You Can't Fix This"
+]
+},
+{
+name:"Saison 5",
+episodes:[
+"Everyone Is Implicated",
+"Damage Control",
+"Are We on the Same Team?",
+"Second Chances",
+"Happy Birthday",
+"A Changed Man?",
+"The Devil Inside",
+"A Friend of the Family",
+"There's a Snitch Among Us",
+"When This Is Over"
+]
+},
+{
+name:"Saison 6",
+episodes:[
+"Murderers",
+"Whose Side Are You On",
+"Forgot About Dre",
+"Why Is Tommy Still Alive?",
+"King's Gambit",
+"Inside Man",
+"Like Father, Like Son",
+"Deal with the Devil",
+"Scorched Earth",
+"No One Can Stop Me",
+"Still DRE",
+"He Always Wins",
+"It's All Your Fault",
+"Reversal of Fortune",
+"Exactly How We Planned"
+]
+}
+];
+
 const series=[
 ["All The Queen's Men","Drame"],
 ["Beauty in Black","Drame"],
@@ -122,7 +221,9 @@ const series=[
 ].map(x=>({
 title:x[0],
 genre:x[1],
-description:"Série télévisée. Les épisodes seront ajoutés avec des sources vidéo autorisées."
+description:x[0]==="Power"
+?"James Ghost St. Patrick tente de quitter le monde criminel pour construire un empire légal. 6 saisons et 63 épisodes."
+:"Série télévisée. Les épisodes seront ajoutés avec des sources vidéo autorisées."
 }));
 
 let currentTab="home";
@@ -177,6 +278,29 @@ player.removeAttribute("src");
 player.load();
 }
 
+function showPowerEpisodes(seasonIndex){
+const season=powerSeasons[seasonIndex];
+const area=document.getElementById("episodes");
+
+area.innerHTML=
+`<h3>${season.name} — ${season.episodes.length} épisodes</h3>`+
+season.episodes.map((episode,index)=>
+`<button onclick="selectPowerEpisode(${seasonIndex},${index})">
+▶ Épisode ${index+1} : ${episode}
+</button>`
+).join("");
+
+document.getElementById("playerMessage").textContent=
+"Choisis un épisode. Les vidéos ne sont pas encore connectées.";
+}
+
+function selectPowerEpisode(seasonIndex,episodeIndex){
+stopPlayer();
+const episode=powerSeasons[seasonIndex].episodes[episodeIndex];
+document.getElementById("playerMessage").textContent=
+"Épisode sélectionné : "+episode+". La vidéo n'est pas encore connectée à GASPAR TV.";
+}
+
 function openItem(type,title){
 let item=(type==="film"?films:series).find(x=>x.title===title);
 if(!item)return;
@@ -202,6 +326,20 @@ message.textContent="Appuie sur Lecture. Si la vidéo ne démarre pas, la source
 }else{
 message.textContent="Vidéo non disponible.";
 }
+
+}else if(item.title==="Power"){
+
+document.getElementById("seasonArea").innerHTML=`
+<h3>📺 Power — 6 saisons</h3>
+<div class="notice">63 épisodes répertoriés. Sélectionne une saison pour afficher ses épisodes.</div>
+<select id="powerSeason" onchange="showPowerEpisodes(Number(this.value))">
+${powerSeasons.map((s,i)=>`<option value="${i}">${s.name} — ${s.episodes.length} épisodes</option>`).join("")}
+</select>
+`;
+
+showPowerEpisodes(0);
+message.textContent="Les épisodes sont affichés, mais leurs vidéos ne sont pas encore connectées.";
+
 }else{
 document.getElementById("seasonArea").innerHTML="<h3>Saisons et épisodes</h3>";
 document.getElementById("episodes").innerHTML=
