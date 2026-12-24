@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101010">
+<title>GASPAR TV</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101010;color:white;font-family:Arial,sans-serif}
+header{padding:20px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:27px;font-weight:bold;color:#e50914}
+nav{display:flex;gap:20px;padding:12px 20px;overflow:auto}
+nav button{background:none;color:white;border:0;font-size:15px;white-space:nowrap}
+.hero{margin:10px;padding:25px 18px;height:260px;border-radius:12px;background:linear-gradient(90deg,#171717,#531014);display:flex;flex-direction:column;justify-content:end}
+.hero h1{font-size:30px;margin:5px 0}
+.hero p{color:#ddd}
+button{cursor:pointer}
+.play{background:#e50914;color:white;border:0;border-radius:5px;padding:12px 22px;font-weight:bold;width:max-content}
+section{padding:10px 20px}
+.cards{display:flex;gap:13px;overflow-x:auto}
+.card{min-width:135px}
+.poster{height:190px;border-radius:8px;background:linear-gradient(145deg,#373737,#141414);display:flex;align-items:center;justify-content:center;font-size:38px}
+.card p{font-size:14px}
+footer{position:fixed;bottom:0;background:#181818;width:100%;display:flex;justify-content:space-around;padding:15px}
+footer button{background:none;color:white;border:0;font-size:13px}
+main{padding-bottom:70px}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">GASPAR TV</div>
+<div>🔍</div>
+</header>
+<nav>
+<button onclick="show('Accueil')">Accueil</button>
+<button onclick="show('Films')">Films</button>
+<button onclick="show('Séries')">Séries</button>
+<button onclick="show('Ma liste')">Ma liste</button>
+</nav>
+<main>
+<div class="hero">
+<p>BIENVENUE SUR GASPAR TV</p>
+<h1>Le cinéma chez toi.</h1>
+<p>Découvre ton prochain film préféré.</p>
+<button class="play" onclick="show('Films')">▶ Explorer</button>
+</div>
+<section>
+<h2 id="heading">Films populaires</h2>
+<div class="cards" id="cards">
+<div class="card"><div class="poster">🎬</div><p>Film découverte</p></div>
+<div class="card"><div class="poster">🍿</div><p>Grand spectacle</p></div>
+<div class="card"><div class="poster">🎭</div><p>Drame</p></div>
+<div class="card"><div class="poster">🚀</div><p>Aventure</p></div>
+</div>
+</section>
+<section>
+<h2>À découvrir</h2>
+<p style="color:#aaa">Ton prochain divertissement t'attend.</p>
+</section>
+</main>
+<footer>
+<button onclick="show('Accueil')">⌂<br>Accueil</button>
+<button onclick="show('Films')">🎬<br>Films</button>
+<button onclick="show('Séries')">▣<br>Séries</button>
+<button onclick="show('Ma liste')">♡<br>Favoris</button>
+</footer>
+<script>
+function show(name){
+document.getElementById('heading').textContent =
+name === 'Accueil' ? 'Films populaires' : name;
+document.querySelector('.hero').style.display =
+name === 'Accueil' ? 'flex' : 'none';
+}
+</script>
+</body>
+</html>
