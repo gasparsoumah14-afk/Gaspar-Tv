@@ -1,1 +1,34 @@
-<video id="video" controls playsinline>function playFilm(){
+<video id="video" controls playsinline>
+<source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
+</video>
+<!-- Ton contenu GASPAR TV -->
+
+<section>
+<h2>▶ Lecteur GASPAR TV</h2>
+<div class="player" id="player">
+<video id="video" controls playsinline>
+<source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
+</video>
+</div>
+</section>
+
+<script>
+function playFilm(){
+let player=document.getElementById('player');
+let video=document.getElementById('video');
+player.style.display='block';
+player.scrollIntoView({behavior:'smooth'});
+video.play().catch(function(){
+alert('Appuie sur Lecture pour démarrer la vidéo.');
+});
+}
+
+function closePlayer(){
+let video=document.getElementById('video');
+video.pause();
+document.getElementById('player').style.display='none';
+}
+</script>
+
+</body>
+</html>
